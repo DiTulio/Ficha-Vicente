@@ -150,13 +150,15 @@ const ABIL=[
 ['Versatilidade Ampliada',12,'Feitiços ganham 1 variação de liberação; um deles ganha variação por nível de acesso.'],
 ['Manipulação Perfeita',16,'BT Feitiços têm o custo reduzido pela metade. Pré-requisito: Dominância em Feitiço.'],
 ['Sustentação Mestre',16,'Mantém 3 Feitiços sustentados e o custo de sustentar cai 1. Pré-requisito: Sustentação Avançada.']];
-const VICENTE_SKILLS={h2:'Nova Habilidade',h3:'Explosão Encadeada'};
-const VICENTE_APTITUDES={a2:'Afinidade Ampliada',a3:'Aura Reforçada'};
+const VICENTE_SKILLS={h2:'Nova Habilidade',h3:'Explosão Encadeada',h4:'Movimentos Imprevisíveis'};
+const VICENTE_APTITUDES={a2:'Afinidade Ampliada',a3:'Aura Reforçada',a4:'Aura Lacerante'};
+const VICENTE_NIVEL4={int:2};
+const APT_DESC={'Aura Lacerante':'Aura afiada que causa dano apenas com o contato. Ativa por 1 rodada, como ação livre. Enquanto ativa, a criatura que iniciar o turno a até 3 metros faz TR de Fortitude (CD do atributo principal da técnica). Em falha, sofre Xd6 + mod. do atributo principal de dano energético, onde X é o Nível de Aptidão em Aura. No Nível de Aptidão em Aura 3 o dado vira d8; no nível 5, d10.'};
 const isVicente=name=>/^Vicente(?:\s|$)/i.test(String(name).trim());
 const VICENTE_BASE={for:10,des:14,con:14,int:14,sab:10,pre:9};
 const VICENTE_BONUS={int:2,pre:1};
 const LEGACY_BASE={for:11,des:14,con:14,int:15,sab:10,pre:8};
-const D={treinoControleEtapa1:true,treinoResistenciaEtapa1:true,nome:'Vicente Orleans e Bragança',tecnica:'Soberania das Chamas',lvl:3,inc:{},hab:{...VICENTE_SKILLS},escolhasVicenteV:1,aptS:{...VICENTE_APTITUDES},foco:'',base:{...VICENTE_BASE},attrV:2,clan:'int',chave:'int',tec:'int',pvL:0,peL:0,defO:0,
+const D={treinoControleEtapa1:true,treinoResistenciaEtapa1:true,nome:'Vicente Orleans e Bragança',tecnica:'Soberania das Chamas',lvl:3,inc:{},hab:{...VICENTE_SKILLS},escolhasVicenteV:2,tecnica2Nome:'',tecnica2Desc:'',aptS:{...VICENTE_APTITUDES},foco:'',base:{...VICENTE_BASE},attrV:2,clan:'int',chave:'int',tec:'int',pvL:0,peL:0,defO:0,
  trV:1,tr:{'Feitiçaria':1,'Ocultismo':1,'Percepção':1,'Intuição':1,'Ofício 1':1,'Ofício 2':1,'Vontade':1},ma:{},fund:['Feitiço Preciso','Feitiço Potente'],
  tdesc:'',fixV:2,sup:0,chamaMarca:false,chamaAtaque:'',fe:[],apt:'',lore:'',notas:''};
 const DESC_TEC=`O usuário dessa técnica é capaz de criar e moldar as chamas conforme a sua vontade, utilizando esse poder para criar habilidades poderosas e diferentes do padrão, desde "encantar" os punhos e objetos com fogo até criar formas com essas chamas.
@@ -243,9 +245,9 @@ const mig=o=>{if(!obj(o))throw Error('Ficha inválida');const r={...D,...o};
  r.aptS={...o.aptS,...(isVicente(r.nome)?VICENTE_APTITUDES:{})};
  if(o.hab!==undefined&&!obj(o.hab))throw Error('Campo inválido: hab');
  r.hab={...o.hab};
- if(!o.escolhasVicenteV&&isVicente(r.nome)){
+ if((+o.escolhasVicenteV||0)<2&&isVicente(r.nome)){
   Object.assign(r.hab,VICENTE_SKILLS);
-  r.escolhasVicenteV=1;
+  r.escolhasVicenteV=2;
  }
  if(o.fe!==undefined&&!Array.isArray(o.fe))throw Error('Feitiços inválidos');
  r.fe=(o.fe||[]).map(f=>{if(!obj(f))throw Error('Feitiço inválido');return {...f,n:String(f.n||'Novo Feitiço'),nv:Math.min(5,nonneg(f.nv)),dano:String(f.dano||''),desc:String(f.desc||''),...(f.custo==null?{}:{custo:nonneg(f.custo)})}});
@@ -263,7 +265,7 @@ const mig=o=>{if(!obj(o))throw Error('Ficha inválida');const r={...D,...o};
   }
  }
  for(const k of ['tec','chave','clan'])if(!AT.some(a=>a[0]===r[k]))r[k]=D[k];
- if(![4,6,8,10,12].includes(r.udie))r.udie=4;for(const k of ['nome','tecnica','notas','apt','dominio'])r[k]=String(r[k]??'');for(const k of ['hab','aptS'])for(const n of Object.keys(r[k]))r[k][n]=String(r[k][n]??'');
+ if(![4,6,8,10,12].includes(r.udie))r.udie=4;for(const k of ['nome','tecnica','notas','apt','dominio','tecnica2Nome','tecnica2Desc'])r[k]=String(r[k]??'');for(const k of ['hab','aptS'])for(const n of Object.keys(r[k]))r[k][n]=String(r[k][n]??'');
 if(!o.fixV){r.fe=(r.fe||[]).filter((f,i)=>!(i<2&&!f.desc&&!f.dano&&/^Feitiço \d/.test(f.n)));r.fixV=1}if((o.fixV||0)<2){r.fe=(r.fe||[]).filter(f=>!(/^Feitiço 3 \(Gojo\)$/.test(f.n)&&!f.desc&&!f.dano));r.fixV=2}r.attrV=2;if(!o.trV){r.tr={...r.tr,'Ofício 1':1,'Ofício 2':1};r.trV=1}return r};
 // Ícone animado da aba: recorta o GIF em quadrado e troca o ícone quadro a quadro (Chrome/Edge). Nos outros navegadores vale o <link rel="icon"> do <head>.
 // Para não depender do site do GIF, baixe-o, salve como icone.gif na pasta do projeto e troque ICON por 'icone.gif' (e o href do <head>).
@@ -338,7 +340,7 @@ function foundryActor(f){
   ...[...f.pericias,...f.resistencias].map(p=>field(fileStem(p.nome).replace(/-/g,'_'),p.nome,p.bonus))
  ]);
  const sections=[
-  ['Personagem',[f.origem,f.especializacao]],['Técnica',[f.tecnica,f.descricaoTecnica]],['Atributo da técnica',[f.atributoTecnica]],
+  ['Personagem',[f.origem,f.especializacao]],['Técnica',[f.tecnica,f.descricaoTecnica]],['Nova técnica',[f.tecnica2Nome,f.tecnica2Desc].filter(Boolean)],['Atributo da técnica',[f.atributoTecnica]],
   ['Fundamentos',f.fundamentos],['Habilidades',f.habilidades],['Aptidões',f.aptidoes],['Foco',[f.foco]],
   ['Treinamento',f.treinamentos],['Domínio',[f.dominio]],['História',[f.historia]],['Notas da mesa',[f.notas]]
  ];
@@ -423,7 +425,7 @@ function App(){
  const A={};
  for(const [k] of AT){
   const bonus=fixedAttributes?(VICENTE_BONUS[k]||0):(k===s.clan?2:(k==='int'||k==='sab')?1:0);
-  A[k]=s.base[k]+bonus+(s.inc[k]||0);
+  A[k]=s.base[k]+bonus+(s.inc[k]||0)+(fixedAttributes&&s.lvl>=4?(VICENTE_NIVEL4[k]||0):0);
  }
  const M={};AT.forEach(([k])=>M[k]=mod(A[k]));
  const L=s.lvl,hb=s.hab||{},ap=s.aptS||{};
@@ -609,7 +611,7 @@ function App(){
     <span className="block mono text-[var(--dim)]">${ab}${k===s.tec?' · técnica':''}</span>
     <b className=${'block big text-4xl my-1 '+(k===s.tec?'text-[var(--gd)]':'')}>${A[k]}</b>
     <span className="block mono text-[var(--dim)]">mod. ${sg(M[k])}</span>
-    ${VICENTE_BONUS[k]?h`<span className="block text-sm text-[var(--dim)]">${s.base[k]} base + ${VICENTE_BONUS[k]}${k==='int'?' de Gojo':''}</span>`:null}
+    ${VICENTE_BONUS[k]?h`<span className="block text-sm text-[var(--dim)]">${s.base[k]} base + ${VICENTE_BONUS[k]}${k==='int'?' de Gojo':''}${VICENTE_NIVEL4[k]&&s.lvl>=4?' + '+VICENTE_NIVEL4[k]+' (nível 4)':''}</span>`:null}
    </button>`:h`<div key=${k} className="tile hov cursor-pointer" onClick=${()=>roll(nm,M[k])}><div className="mono text-[var(--dim)]">${ab}${k===s.tec?' · técnica':''}</div><div className=${'big text-4xl my-1 '+(k===s.tec?'text-[var(--gd)]':'')}>${sg(M[k])}</div>
     <div className="flex flex-wrap items-center gap-2 mono text-[var(--dim)]" onClick=${e=>e.stopPropagation()}>${A[k]}<button className="bx !px-2 !py-0" aria-label=${'Diminuir '+nm} onClick=${()=>incA(k,-1)}>−</button><button className=${'bx !px-2 !py-0 '+(ptsLeft>0?'on':'')} aria-label=${'Aumentar '+nm} onClick=${()=>incA(k,1)}>+</button><span title="Valor base da Compra de Pontos (fixo)">base ${s.base[k]} 🔒</span></div></div>`)}</div>
   <div className="flex flex-wrap gap-4 mt-3 items-center mono text-[var(--dim)]">${fixedAttributes?null:h`<label>Bônus do clã: +2 em<select className="in !w-24" value=${s.clan} onChange=${e=>set('clan',e.target.value)}><option value="int">INT</option><option value="sab">SAB</option></select></label>`}
@@ -718,7 +720,7 @@ function App(){
    <div className="flex gap-2 mt-3 flex-wrap">${f.btns.map(([label,a])=>h`<button key=${a} className="bx on" disabled=${a==='armRet'&&(!s.armActive||!s.pvT)} onClick=${()=>act(a)}>${label}</button>`)}</div>${f.n.startsWith('Armadura')?h`<label className="flex items-center gap-2 mt-3 mono text-[var(--dim)] normal-case tracking-normal"><input type="checkbox" checked=${!!s.tempFree} onChange=${e=>set('tempFree',e.target.checked)}/> Ignorar o limite do livro (PV temporários só até metade dos PV máximos)</label>`:''}</div>`};
  const pgTec=h`<div>${head(3,'Técnica',s.tecnica||'Soberania das Chamas')}
   <div className="grid md:grid-cols-2 gap-10"><div><div className="mono text-[var(--dim)]">Nome da técnica</div>${inp('tecnica','Nome','big !text-3xl')}<div className="mono text-[var(--dim)] mt-5">Descrição</div><p className="m-0 mt-2 text-[#c9bdb2] whitespace-pre-line">${DESC_TEC}</p></div>
-   <div>${sec('Herança do clã Gojo')}<div className="space-y-3 text-[#c9bdb2]"><p><b className="text-[var(--tx)]">Bônus de atributo.</b> ${fixedAttributes?'Vicente tem +2 de Gojo em INT (14 → 16). Sua PRE recebe +1 (9 → 10).':'+2 em INT ou SAB e +1 no outro (já aplicado).'}</p><p><b className="text-[var(--tx)]">Treinamentos de clã.</b> Treinado em 2 perícias entre Feitiçaria, Percepção e Intuição (ou especialista em uma).</p><p><b className="text-[var(--tx)]">Potencial Lendário.</b> +1 PE em todo nível par e +1 Feitiço no nível 1 e nos níveis 5, 10, 15 e 20.</p></div></div></div>
+   <div>${sec('Herança do clã Gojo')}<div className="space-y-3 text-[#c9bdb2]"><p><b className="text-[var(--tx)]">Bônus de atributo.</b> ${fixedAttributes?'Vicente tem +2 de Gojo em INT (14 → 16) e +2 do nível 4 (→ 18). Sua PRE recebe +1 (9 → 10).':'+2 em INT ou SAB e +1 no outro (já aplicado).'}</p><p><b className="text-[var(--tx)]">Treinamentos de clã.</b> Treinado em 2 perícias entre Feitiçaria, Percepção e Intuição (ou especialista em uma).</p><p><b className="text-[var(--tx)]">Potencial Lendário.</b> +1 PE em todo nível par e +1 Feitiço no nível 1 e nos níveis 5, 10, 15 e 20.</p></div></div></div>
   ${sec('Domínio dos Fundamentos',s.fund.length+' de '+fundMax+' escolhidas')}<div className="grid md:grid-cols-2 gap-x-10">${FUND.map(([n,d])=>{const on=s.fund.includes(n);return h`<div key=${n} className="border-t border-[var(--ln)] py-3 flex gap-3"><button className=${'bx h-fit '+(on?'on':'')} onClick=${()=>set('fund',on?s.fund.filter(x=>x!==n):[...s.fund,n])}>${on?'ativo':'off'}</button><div><b>${n}</b><p className="m-0 text-[#c9bdb2]">${d}</p></div></div>`})}</div>
   ${sec('Feitiços',`${s.fe.length+FIXED.length} cadastrados · ${nFe} pela progressão básica · acesso até nível ${acesso}`)}<p className="text-[#c9bdb2]">O dano dos seus Feitiços soma o bônus do atributo da técnica (${AT.find(a=>a[0]===s.tec)[2]}): <b>${sg(M[s.tec])}</b> nos níveis 0 a 2 e <b>${sg(2*M[s.tec])}</b> no nível 3. O valor acompanha o atributo e atualiza sozinho quando ele subir.</p>
   <div className="grid md:grid-cols-2 gap-px bg-[var(--ln)]">${FIXED.map(fixedCard)}${s.fe.map((f,i)=>{const up=(k,v)=>setS(p=>({...p,fe:p.fe.map((x,j)=>j===i?{...x,[k]:v,...(k==='nv'?{custo:undefined}:{})}:x)}));const c=cost(f);return h`<div key=${i} className="tile"><div className="flex gap-3"><input className="in font-bold text-lg" value=${f.n} aria-label="Nome do Feitiço" onChange=${e=>up('n',e.target.value)}/><button className="bx" aria-label="Remover" onClick=${()=>set('fe',s.fe.filter((_,j)=>j!==i))}>✕</button></div>
@@ -731,7 +733,8 @@ function App(){
   <div className="flex items-center gap-3 mt-4"><span className="mono text-[var(--dim)]">Pontos de Sobrecarga</span><button className="bx" onClick=${()=>set('sup',Math.max(0,sup-1))}>−</button><b className=${'big text-2xl '+(sup>=limit?'text-red-400':'text-[var(--gd)]')}>${sup}/${limit}</b><button className="bx" onClick=${()=>set('sup',Math.min(limit,sup+1))}>+</button>${sup>=limit?h`<span className="mono text-red-400">SOBRECARGA CRÍTICA · dano próprio pelo nível do feitiço</span>`:''}</div>
   <button className="bx mt-4" onClick=${()=>{setS(p=>({...p,sup:0,enn:false,chamaMarca:false,chamaAtaque:''}));push('Resfriamento',0,'1 rodada sem usar a técnica · sustentações encerradas')}}>1 rodada sem técnica</button><span className="mono ml-3">Exaustão: ${nonneg(s.exa)}</span><button className="bx" onClick=${()=>set('exa',Math.max(0,nonneg(s.exa)-1))}>−</button><button className="bx" onClick=${()=>set('exa',nonneg(s.exa)+1)}>+</button>
   <button className="bx mt-4" onClick=${()=>set('fe',[...s.fe,{n:'Novo Feitiço',nv:0,dano:'',desc:''}])}>+ Feitiço</button>
-  ${sec('Aptidões amaldiçoadas','1 por nível a partir do 2º')}${aptNames.length?h`<p className="my-2">${aptNames.join(' · ')}</p>`:null}<label className="block"><span className="mono text-[var(--dim)]">Anotações de aptidão</span>${area('apt','Anotações de aptidão',4)}</label></div>`;
+  ${sec('Nova técnica','Espaço livre para escrever')}<div className="max-w-3xl"><div className="mono text-[var(--dim)]">Nome da técnica</div>${inp('tecnica2Nome','Nome da nova técnica','big !text-2xl')}<div className="mono text-[var(--dim)] mt-4">Descrição, regras e efeitos</div>${area('tecnica2Desc','Escreva aqui a nova técnica de Vicente',12)}</div>
+  ${sec('Aptidões amaldiçoadas','1 por nível a partir do 2º')}${aptNames.length?h`<p className="my-2">${aptNames.join(' · ')}</p>`:null}${aptNames.filter(n=>APT_DESC[n]).map(n=>h`<div key=${n} className="border-t border-[var(--ln)] py-3"><b>${n}</b><p className="m-0 mt-1 text-[#c9bdb2]">${APT_DESC[n]}</p></div>`)}<label className="block"><span className="mono text-[var(--dim)]">Anotações de aptidão</span>${area('apt','Anotações de aptidão',4)}</label></div>`;
 
  const pgLore=h`<div>${head(4,'Lore','O que aconteceu, em ordem')}<h2 className="big text-4xl m-0 mb-6">${s.nome}</h2>${LORE.map((x,i)=>h`<p key=${i} className="text-[#c9bdb2] text-lg leading-relaxed max-w-3xl my-5">${x}</p>`)}<p className="big text-2xl max-w-3xl mt-10 pl-4 flame" style=${{borderLeft:'3px solid var(--em)'}}>${LORE_Q}</p></div>`;
  const pgDom=h`<div>${head(5,'Domínio','Expansão de domínio')}${area('dominio','Descreva seu domínio, custo, alcance e efeitos',10)}</div>`;
@@ -758,7 +761,7 @@ function App(){
   const skills=rows=>rows.map(([nome,atributo])=>({nome,atributo,bonus:sk(nome,atributo),treinado:!!s.tr[nome],mestre:!!s.ma[nome]}));
   const chosen=slotsH.filter(n=>hb['h'+n]).map(n=>{const name=hb['h'+n];const details=name==='Talento'?hb['n'+n]:ABIL.find(a=>a[0]===name)?.[2];return 'Nível '+n+' · '+name+(details?' — '+details:'')});
   return {formato:'ficha-vicente',versao:1,nome:s.nome,nivel:L,origem:'Herdado (Clã Gojo)',especializacao:'Especialista em Técnica',
-   tecnica:s.tecnica,descricaoTecnica:s.tdesc||DESC_TEC,atributoTecnica:s.tec,foco,fundamentos:s.fund,
+   tecnica:s.tecnica,tecnica2Nome:s.tecnica2Nome||'',tecnica2Desc:s.tecnica2Desc||'',descricaoTecnica:s.tdesc||DESC_TEC,atributoTecnica:s.tec,foco,fundamentos:s.fund,
    atributos:Object.fromEntries(AT.map(([k,,nome])=>[k,{nome,valor:A[k],modificador:M[k]}])),
    pv:{atuais:pv,maximos:pvMax,temporarios:nonneg(s.pvT)},pe:{atuais:pe,maximos:peMax},sobrecarga:sup,limiteSobrecarga:limit,
    combate:{'Defesa':def,'Iniciativa':ini,'Atenção':aten,'Acerto de técnica':atkT,'CD de técnica':cdA,'CD de especialização':cd,'Bônus de treinamento':bt,'Deslocamento (m)':9},
